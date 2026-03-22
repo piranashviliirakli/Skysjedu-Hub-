@@ -1,0 +1,237 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Skysjedu Hub",
+   Icon = 0,
+   LoadingTitle = "Loading...",
+   LoadingSubtitle = "by Skysjedu",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "SkysjeduHub",
+      FileName = "Big Hub"
+   },
+   Discord = {
+      Enabled = true,
+      Invite = "vUNaqyVYS",
+      RememberJoins = true
+   },
+   KeySystem = false,
+   KeySettings = {
+      Title = "Untitled",
+      Subtitle = "Key System",
+      Note = "No method of obtaining the key is provided",
+      FileName = "Key",
+      SaveKey = true,
+      GrabKeyFromSite = false,
+      Key = {"Hello"}
+   }
+})
+
+-- ANTI-KICK LOGIC
+local mt = getrawmetatable(game)
+local old = mt.__namecall
+setreadonly(mt, false)
+
+mt.__namecall = newcclosure(function(self, ...)
+   local method = getnamecallmethod()
+   if tostring(method) == "Kick" or tostring(method) == "kick" then
+      Rayfield:Notify({Title = "Anti-Kick", Content = "The game tried to kick you, but it was blocked!", Duration = 5})
+      return nil
+   end
+   return old(self, ...)
+end)
+setreadonly(mt, true)
+
+-- TAB 1: MISC
+local MiscTab = Window:CreateTab("Misc", 4483362458)
+
+local InfJumpEnabled = false
+local NoclipEnabled = false
+local SelectedPlayer = ""
+
+MiscTab:CreateSection("Movement")
+
+MiscTab:CreateSlider({
+   Name = "Walkspeed",
+   Range = {16, 500},
+   Increment = 1,
+   Suffix = "Speed",
+   CurrentValue = 16,
+   Flag = "WS_Slider",
+   Callback = function(Value)
+      if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+         game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+      end
+   end,
+})
+
+MiscTab:CreateSlider({
+   Name = "Jump Height / Power",
+   Range = {50, 500},
+   Increment = 1,
+   Suffix = "Power",
+   CurrentValue = 50,
+   Flag = "JP_Slider",
+   Callback = function(Value)
+      if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+         local Hum = game.Players.LocalPlayer.Character.Humanoid
+         Hum.UseJumpPower = true 
+         Hum.JumpPower = Value
+         Hum.JumpHeight = Value
+      end
+   end,
+})
+
+MiscTab:CreateToggle({
+   Name = "Infinite Jump",
+   CurrentValue = false,
+   Flag = "InfJump",
+   Callback = function(Value)
+      InfJumpEnabled = Value
+   end,
+})
+
+MiscTab:CreateToggle({
+   Name = "Noclip",
+   CurrentValue = false,
+   Flag = "Noclip",
+   Callback = function(Value)
+      NoclipEnabled = Value
+   end,
+})
+
+MiscTab:CreateSection("Teleportation")
+
+MiscTab:CreateInput({
+   Name = "Player Name",
+   PlaceholderText = "Enter Name...",
+   RemoveTextAfterFocusLost = false,
+   Callback = function(Text)
+      SelectedPlayer = Text
+   end,
+})
+
+MiscTab:CreateButton({
+   Name = "Teleport to Player",
+   Callback = function()
+      local target = nil
+      for _, v in pairs(game.Players:GetPlayers()) do
+         if v.Name:lower():find(SelectedPlayer:lower()) or v.DisplayName:lower():find(SelectedPlayer:lower()) then
+            target = v
+            break
+         end
+      end
+      
+      if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+         game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame
+      else
+         Rayfield:Notify({Title = "Error", Content = "Player not found", Duration = 3})
+      end
+   end,
+})
+
+MiscTab:CreateSection("Quick Blink (5 Studs)")
+
+MiscTab:CreateButton({
+   Name = "TP Forward",
+   Callback = function()
+      local hrp = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+      if hrp then hrp.CFrame = hrp.CFrame * CFrame.new(0, 0, -5) end
+   end,
+})
+
+MiscTab:CreateButton({
+   Name = "TP Left",
+   Callback = function()
+      local hrp = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+      if hrp then hrp.CFrame = hrp.CFrame * CFrame.new(-5, 0, 0) end
+   end,
+})
+
+MiscTab:CreateButton({
+   Name = "TP Right",
+   Callback = function()
+      local hrp = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+      if hrp then hrp.CFrame = hrp.CFrame * CFrame.new(5, 0, 0) end
+   end,
+})
+
+-- TAB 2: VISUALS
+local VisualsTab = Window:CreateTab("Visuals", 4483362458)
+
+VisualsTab:CreateSection("ESP")
+
+VisualsTab:CreateButton({
+   Name = "Enable Simple Highlight ESP",
+   Callback = function()
+      for _, v in pairs(game.Players:GetPlayers()) do
+         if v ~= game.Players.LocalPlayer and v.Character then
+            local highlight = Instance.new("Highlight")
+            highlight.Name = "Skysjedu_ESP"
+            highlight.Parent = v.Character
+            highlight.FillColor = Color3.fromRGB(255, 0, 0)
+            highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+         end
+      end
+   end,
+})
+
+VisualsTab:CreateSection("World")
+
+VisualsTab:CreateButton({
+   Name = "Transparent Walls (0.5)",
+   Callback = function()
+      for _, obj in pairs(game.Workspace:GetDescendants()) do
+         if obj:IsA("BasePart") and not obj:IsDescendantOf(game.Players.LocalPlayer.Character) then
+            obj.Transparency = 0.5
+         end
+      end
+   end,
+})
+
+VisualsTab:CreateButton({
+   Name = "Reset Walls",
+   Callback = function()
+      for _, obj in pairs(game.Workspace:GetDescendants()) do
+         if obj:IsA("BasePart") then
+            obj.Transparency = 0
+         end
+      end
+   end,
+})
+
+-- TAB 3: DISCORD (Placed last to appear at the end)
+local DiscordTab = Window:CreateTab("Discord", 4483362458)
+
+DiscordTab:CreateSection("Community")
+
+DiscordTab:CreateButton({
+   Name = "Copy Discord Link",
+   Callback = function()
+      setclipboard("https://discord.gg/vUNaqyVYS")
+      Rayfield:Notify({
+         Title = "Discord",
+         Content = "Link copied to clipboard!",
+         Duration = 5,
+         Image = 4483362458,
+      })
+   end,
+})
+
+DiscordTab:CreateLabel("Join for updates and support!")
+
+-- BACKGROUND LOOPS
+game:GetService("UserInputService").JumpRequest:Connect(function()
+   if InfJumpEnabled then
+      local hum = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+      if hum then hum:ChangeState("Jumping") end
+   end
+end)
+
+game:GetService("RunService").Stepped:Connect(function()
+   if NoclipEnabled and game.Players.LocalPlayer.Character then
+      for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+         if v:IsA("BasePart") then v.CanCollide = false end
+      end
+   end
+end)
